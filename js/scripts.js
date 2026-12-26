@@ -75,6 +75,8 @@ function createProjectCard(project) {
     const card = document.createElement('div');
     card.classList.add('projectCard');
     card.id = project.project_id;
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
     setBackground(card, resolveImagePath(project.card_image, FALLBACK.cardImage));
 
     card.append(
@@ -119,6 +121,15 @@ function handleProjectClick(event) {
     if (project) updateSpotlight(project);
 }
 
+// Cards are divs, so Enter and Space have to be handled like they would be on a button.
+function handleProjectKeydown(event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (!event.target.closest('.projectCard')) return;
+
+    event.preventDefault(); // stops Space from scrolling the page
+    handleProjectClick(event);
+}
+
 // direction: -1 for the previous card, 1 for the next one
 function scrollProjects(direction) {
     const projectList = document.querySelector('#projectList');
@@ -161,8 +172,9 @@ function getMessageError(message) {
 function updateCharacterCount() {
     const { length } = document.querySelector('#contactMessage').value;
     const counter = document.querySelector('#charactersLeft');
-    counter.textContent = `Characters: ${length}/${MAX_MESSAGE_LENGTH}`;
-    counter.style.color = length > MAX_MESSAGE_LENGTH ? 'var(--error)' : '';
+    const remaining = MAX_MESSAGE_LENGTH - length;
+    counter.textContent = `Characters remaining: ${remaining}`;
+    counter.classList.toggle('error', remaining < 0);
 }
 
 function handleFormSubmit(event) {
@@ -183,6 +195,7 @@ function handleFormSubmit(event) {
 
 function addListeners() {
     document.querySelector('#projectList').addEventListener('click', handleProjectClick);
+    document.querySelector('#projectList').addEventListener('keydown', handleProjectKeydown);
     document.querySelector('.arrow-left').addEventListener('click', () => scrollProjects(-1));
     document.querySelector('.arrow-right').addEventListener('click', () => scrollProjects(1));
     document.querySelector('#contactMessage').addEventListener('input', updateCharacterCount);

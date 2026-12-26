@@ -130,7 +130,7 @@ nav {
     }
 }
 
-#messageError, #emailError {
+#messageError, #emailError, .error {
     color:var(--error);
 
 }
@@ -297,7 +297,14 @@ nav {
     }
 }
 
-.projectCard:hover {
+.projectCard:focus-visible {
+    /* drawn inside the card, because #projectList clips anything outside it */
+    outline: 4px solid var(--onLightBG);
+    outline-offset: -6px;
+}
+
+.projectCard:hover,
+.projectCard:focus-visible {
     color: var(--lightBG);
     filter: none;
 
